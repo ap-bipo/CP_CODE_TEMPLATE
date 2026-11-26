@@ -1,0 +1,63 @@
+Đây sẽ là sổ tay về Alien trick và những gì tôi thật sự hiểu và cảm nhận cái trick này
+dưới dạng là một học sinh thật sự bình thường chuẩn bị cho VOI:
+
++ Alien trick là 1 dạng tối ưu DP với các bài toàn độ phức tạp O(n*k) nó sẽ đưa xuống
+O(n*log(miền cnp))
+
+Dấu hiệu nhận biết các bài toán Alien trick:
+
++ Hình dung đơn giản là các bài toán chọn ra K đoạn có cái ràng buộc rất là mắc địt,
+các bài toán có thể giải bằng dp đóng mở trạng thái / chia mảng thành k đoạn / chọn k đỉnh độc lập trên cây
+
++ Và đề bài của chúng thường là chọn đúng k đoạn sao cho đạt được giá trị lớn nhất
+
++ Gọi f(x) là hàm trả ra kết quả tối ưu của bài toán thì đối với
+        _ bài toán tìm max: delta F(x) sẽ gỉam dần khi x tăng 
+            ->> F(1) - F(0) >= F(2) - F(1) >= F(3) - F(2) >= .... >= F(n) - F(n-1)
+        _ bài toán tìm min: delta F(x) sẽ tăng dần khi x tăng
+            ->> F(1) - F(0) <= F(2) - F(1) <= F(3) - F(2) <= .... <= F(n) - F(n-1)
+    -> Kiểu như khi mình chọn nhiều thêm thì nó sẽ không có tối ưu bằng việc chọn ít đi á
+
+Gỉa dụ như này: 
+    + Bạn uống ly sinh tố xoài ở lần 1 thì độ nó sẽ rất ngon
+    + Uống lần 2 bạn sẽ ngán
+    + Uống lần 3 thì cái độ ngon của nó là âm 
+
+
+Về mặt toán học nó sẽ được chứng minh như này:
+        + Với hàm F(k) trả ra giá trị tối ưu nếu chọn k thằng của bài toán 
+                                             ________
+        thì hàm F(k) - F(k-1) nó sẽ kiểu:   /
+        + nghĩa là cái biến thay đổi delta F(k) - F(k-1) nó sẽ giảm dần và dần hội tụ 
+
+
+Nếu trong phòng thi thì nên local test với DP dạng bình thường O(N*K)
+sau đó mới đổi sang thuật cải thiện bằng alien trick này.
+
+
+
+ĐẾN GIẢI THÍCH PHẦN TRẠNG THÁI "PHÁ HOÀ": 
+cá nhân mình thì mình hiểu như này:
+-> Vì mình phạt cái hàm số đó theo lambda nên vì vậy có thể xảy ra trường hợp
+cùng 1 thằng lambda nhưng lại có nhiều giá trị k thoả mãn.
+
+Về bản chất mình cho phạt lambda trong các cách chọn vì mình đang muốn lựa ra
+thằng lambda phù hợp để cho ra kết quả tối ưu với f(k) 
+
+Để phá hoà thì rất đơn giản -> Hàm F(lambda) sẽ trả về 2 loại giá trị 
+1. là giá trị x của đề bài tối ưu - val
+2. là số lượng phần tử đã chọn cho F(x) đó - cnt
+thì để "Phá hoà" Tie-breaker thì sẽ luôn chọn đầu mút trái tức là chọn 
+thằng cnt với giá trị bé nhất.
+
+khi cout kết quả thì sẽ là f(lambda) + lambda * k.
+*** lưu ý không phải là f(lambda).cnt vì nó sẽ làm sai kết quả dù trong trường hợp phá hoà
+thì f(lambda) luôn = nhau trong một khoảng từ xmin -> xmax nên vì vậy kết quả phải + lambda *k
+
+
+-> MỘT THẮC MẮC THƯỜNG XUYÊN? VẬY VỚI KNAPSACK 0/1 thì NHƯ NÀO ĐÂY?
+Câu trả lời là không vì đơn giản thôi knapsack 0/1 không tuân thủ theo định lý dminishing return,
+chọn càng nhiều thì lại càng bú và bạn không đảm bảo được vì cái giá trị và khối lượng nó không tỉ lệ thuận.
+CÓ những cái túi sẽ có khối lượng bé giá trị cao,.....
+
+Lấy càng nhiều thì delta độ chênh lệch càng bé cái đó mới là cái chính.

@@ -1,49 +1,67 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 #define ll long long
-#define task "TRADE"
 #define fi first
 #define se second
+#define task "TRADE"
 using namespace std;
 
-const int N = 1e6+5;
+const int N = 1000005;
 const ll INF = 1e18;
 
 int n, k;
 ll a[N];
+pair<ll, int> calc(ll lambda)
+{
+    pair<ll, int> dp0 = {0, 0};       
+    pair<ll, int> dp1 = {-INF, 0};    
+
+    for (int i = 1; i <= n; i++)
+    {
+        pair<ll, int> next_dp0 = max(dp0, {dp1.fi + a[i] - lambda, dp1.se + 1});
+        pair<ll, int> next_dp1 = max(dp1, {dp0.fi - a[i], dp0.se});
+        dp0 = next_dp0;
+        dp1 = next_dp1;
+    }
+    return dp0;
+}
 
 void solve()
 {
     cin>>n>>k;
-    for(int i=1;i<=n;i++) cin>>a[i];
-
-    if (n <= 1 || k == 0)
+    ll max_a = 0;
+    for (int i = 1; i <= n; i++)
     {
-        cout << 0 << "\n";
+        cin >> a[i];
+        max_a = max(max_a, a[i]);
+    }
+    pair<ll, int> base = calc(0);
+    if (base.se <= k) {
+        cout << base.fi << "\n";
         return;
     }
-    vector<ll> dp(n+2,0);
-    vector<ll> prev_dp(n+2,0);
 
-    for (int z = 1; z <= k; z++)
+    ll l= 0, r= max_a;
+    ll ans = 0;
+
+    while (l<=r)
     {
-        ll max_diff = -a[1]; 
-        for (int i = 2; i <= n; i++)
-        {
-            dp[i] = max(dp[i - 1], a[i] + max_diff);
-            max_diff = max(max_diff, prev_dp[i] - a[i]);
+        ll mid = (l+r)>>1;
+        pair<ll, int> res = calc(mid);
+        if (res.se >= k) {
+            ans = res.fi + 1LL * k * mid;
+            l= mid + 1;
+        } else {
+            r= mid - 1;
         }
-        prev_dp = dp;
     }
 
-    cout << dp[n] << "\n";
+    cout << ans << "\n";
 }
 
-signed main()
-{
+signed main() {
     ios_base::sync_with_stdio(0);
     cin.tie(0); cout.tie(0);
-    if (fopen(task".INP", "r"))
-    {
+    if (fopen(task".INP", "r")) {
         freopen(task".INP", "r", stdin);
         freopen(task".OUT", "w", stdout);
     }
